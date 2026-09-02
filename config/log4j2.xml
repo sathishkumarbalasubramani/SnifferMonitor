@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <RollingFile
+            name="FileAppender"
+            fileName="logs/sniffer-monitor.log"
+            filePattern="logs/sniffer-monitor-%d{yyyy-MM-dd}.log">
+            <PatternLayout
+                pattern="%d{yyyy-MM-dd HH:mm:ss} %-5p [%c] %m%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+            </Policies>
+        </RollingFile>
+        <Console name="Console">
+            <PatternLayout
+                pattern="%d{HH:mm:ss} %-5p %m%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="FileAppender"/>
+        </Root>
+    </Loggers>
+</Configuration>

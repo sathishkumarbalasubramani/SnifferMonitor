@@ -1,0 +1,9 @@
+{
+  "timestamp" : "2026-09-01 13:31:24",
+  "severity" : "WARNING",
+  "alertType" : "STALE_UPDATE",
+  "labName" : "LAB2",
+  "channel" : "13",
+  "message" : "Last update older than 30 minutes",
+  "currentState" : "ACTIVE"
+}
