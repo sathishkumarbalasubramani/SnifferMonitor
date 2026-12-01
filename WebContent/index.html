@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Sniffer Farm Monitoring Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-text">
+            <h1>Sniffer Farm Monitoring Dashboard
+                <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+            </h1>
+            <p>Real-time visibility into Sniffer Farm channel health and active operational issues</p>
+        </div>
+    </div>
+    <button id="refreshBtn" type="button" aria-label="Refresh dashboard now">
+        <span aria-hidden="true">↻</span><span>Refresh Now</span>
+    </button>
+</header>
+
+<main class="container">
+    <div id="errorBanner" class="error hidden" role="alert"></div>
+
+    <section class="metrics" aria-label="Current monitoring metrics">
+        <article class="metric danger">
+            <div class="metric-heading"><span class="metric-icon metric-icon-red"><img src="assets/icons/activity.svg" alt=""></span><span class="metric-title">Active Issues</span></div>
+            <strong id="activeCount">0</strong>
+        </article>
+        <article class="metric danger">
+            <div class="metric-heading"><span class="metric-icon metric-icon-red"><img src="assets/icons/congestion.svg" alt=""></span><span class="metric-title">Congested Channels</span></div>
+            <strong id="congestedCount">0</strong>
+        </article>
+        <article class="metric warning">
+            <div class="metric-heading"><span class="metric-icon metric-icon-amber"><img src="assets/icons/stale.svg" alt=""></span><span class="metric-title">Stale Channels</span></div>
+            <strong id="staleCount">0</strong>
+        </article>
+        <article class="metric info">
+            <div class="metric-heading"><span class="metric-icon metric-icon-blue"><img src="assets/icons/labs.svg" alt=""></span><span class="metric-title">Affected Labs</span></div>
+            <strong id="labCount">0</strong>
+        </article>
+    </section>
+
+    <section class="operations-brief-panel" aria-labelledby="operationsBriefTitle">
+        <header class="operations-brief-header">
+            <div class="operations-brief-title-row">
+                <div class="operations-brief-icon" aria-hidden="true">✦</div>
+                <div>
+                    <div class="operations-brief-heading-line">
+                        <h2 id="operationsBriefTitle">Smart Operations Brief</h2>
+                        <span class="operations-brief-badge">Offline Sniffer • AI</span>
+                    </div>
+                    <p>AI-assisted interpretation of current monitoring state with explainable operational checks.</p>
+                </div>
+            </div>
+            <div class="operations-brief-actions">
+                <span id="operationsBriefGeneratedTime" class="operations-brief-generated-time">Not generated</span>
+                <button id="generateOperationsBriefBtn" class="operations-brief-generate-btn" type="button">
+                    <span class="operations-button-icon" aria-hidden="true">✦</span><span>Generate Brief</span>
+                </button>
+            </div>
+        </header>
+
+        <!--<div id="operationsBriefEmpty" class="operations-brief-empty">
+            <div class="operations-brief-empty-icon" aria-hidden="true">✦</div>
+            <div><h3>Generate an operational summary</h3><p>Use the current active-state data to create focused observations, safe checks and an operational priority.</p></div>
+        </div> 
+
+        <div id="operationsBriefLoading" class="operations-brief-loading hidden" aria-live="polite">
+            <span class="operations-brief-spinner" aria-hidden="true"></span>
+            <div><strong>Generating Smart Operations Brief</strong><span>Analyzing the current monitoring context using the sniffer AI model.</span></div>
+        </div> -->
+		<!-- Compact state shown after successful AI generation -->
+		<div id="operationsBriefCompact" class="operations-brief-compact hidden">
+			<div class="operations-brief-compact-info">
+				<div class="operations-brief-compact-icon">✓</div>
+
+				<div>
+					<h3>Operations brief ready</h3>
+
+					<p>Latest AI-assisted operational interpretation is available.</p>
+
+					<span id="compactBriefGeneratedTime"> Generated: -- </span>
+				</div>
+			</div>
+
+			<div class="operations-brief-compact-actions">
+				<button id="viewOperationsBriefBtn" class="operations-brief-view-btn" type="button">View Brief</button>
+
+				<button id="compactRegenerateBriefBtn" class="operations-brief-regenerate-btn" type="button">Regenerate</button>
+			</div>
+		</div>
+		<!--
+        <div id="operationsBriefContent" class="operations-brief-content hidden">
+            <div class="operations-brief-summary-strip">
+                <div class="brief-summary-item"><span>Active Issues</span><strong id="briefActiveCount">0</strong></div>
+                <div class="brief-summary-item brief-summary-critical"><span>Critical</span><strong id="briefCriticalCount">0</strong></div>
+                <div class="brief-summary-item brief-summary-warning"><span>Warnings</span><strong id="briefWarningCount">0</strong></div>
+                <div class="brief-summary-item brief-summary-lab"><span>Most Affected Lab</span><strong id="briefMostAffectedLab">N/A</strong></div>
+                <div class="brief-summary-item brief-summary-duration"><span>Longest Active</span><strong id="briefLongestDuration">N/A</strong></div>
+            </div>
+            <div class="operations-brief-grid">
+                <section class="operations-brief-card">
+                    <div class="brief-card-heading"><span class="brief-card-marker brief-marker-blue"></span><h3>Current Situation</h3></div>
+                    <p id="briefCurrentSituation"></p>
+                </section>
+                <section class="operations-brief-card">
+                    <div class="brief-card-heading"><span class="brief-card-marker brief-marker-violet"></span><h3>Priority Observations</h3></div>
+                    <ul id="briefObservations" class="operations-brief-list"></ul>
+                </section>
+                <section class="operations-brief-card">
+                    <div class="brief-card-heading"><span class="brief-card-marker brief-marker-green"></span><h3>Recommended Checks</h3></div>
+                    <ol id="briefRecommendations" class="operations-brief-list operations-brief-numbered"></ol>
+                </section>
+                <section class="operations-brief-card">
+                    <div class="brief-card-heading"><span class="brief-card-marker brief-marker-amber"></span><h3>Operational Focus</h3></div>
+                    <div id="briefOperationalFocus" class="brief-focus-content"></div>
+                </section>
+            </div>
+            <footer class="operations-brief-footer">
+                <div class="operations-brief-disclaimer"><strong>AI-assisted • Read only</strong><span>Generated from current dashboard data and approved operational rules. Confirm findings against the source monitoring page.</span></div>
+                <div class="operations-brief-footer-actions">
+                    <button id="copyOperationsBriefBtn" class="operations-brief-secondary-btn" type="button">Copy Brief</button>
+                    <button id="refreshOperationsBriefBtn" class="operations-brief-secondary-btn" type="button">Regenerate</button>
+                </div>
+            </footer>
+        </div> -->
+        <div id="operationsBriefError" class="operations-brief-error hidden" role="alert"></div>
+    </section>
+    <section class="panel">
+        <header class="panel-header">
+            <div class="panel-title"><h2>Current Active Issues <span id="activeTableCount" class="active-total-badge">0</span></h2><p>Current unresolved conditions from state.json</p></div>
+            <div class="filter-section">
+                <div class="filter-row"><span class="filter-label">Issue</span><div id="filters" class="filters"></div></div>
+                <div class="filter-row"><span class="filter-label">Duration</span><div id="durationFilters" class="filters"></div></div>
+            </div>
+        </header>
+        <div class="table-wrap"><table><thead><tr><th>Lab</th><th>Band</th><th>Channel</th><th>Issue</th><th>Severity</th><th>First Detected</th><th>Duration</th><th>Last Seen</th><th>State</th></tr></thead><tbody id="issuesBody"></tbody></table></div>
+    </section>
+    <section id="channelGroups" class="channel-groups" aria-label="Channel health"></section>
+    <section class="history-summary-panel">
+        <div class="history-summary-content">
+            <div class="history-summary-copy"><div class="history-title-row"><span class="history-icon">◷</span><h2>Historical Events</h2></div><p>Review resolved incidents and issue distribution.</p></div>
+            <div class="history-summary-actions"><div class="history-count-card"><span>Resolved</span><strong id="historyCount">0</strong></div><button id="openHistoryBtn" class="history-view-btn" type="button">View History</button></div>
+        </div>
+    </section>
+
+    <footer><span id="lastRefresh">Last refreshed: --</span><span>Sniffer Farm Monitoring • Internal Operations</span></footer>
+</main>
+
+<div id="historyModal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div id="historyModalBackdrop" class="history-modal-backdrop"></div>
+    <div class="history-modal-dialog">
+        <header class="history-modal-header"><div class="history-modal-title-row"><span class="history-modal-icon">◷</span><div><h2 id="historyModalTitle">Historical Events</h2><p>Resolved monitoring incidents and distribution insights</p></div></div><button id="closeHistoryBtn" class="history-close-btn" type="button" aria-label="Close">×</button></header>
+        <nav class="history-view-tabs" aria-label="History views"><button id="historyRecordsTab" class="history-tab active" type="button">Records</button><button id="historyInsightsTab" class="history-tab" type="button">Insights</button></nav>
+        <section id="historyRecordsView" class="history-view">
+            <div class="history-search-panel"><div class="history-search-grid">
+                <div class="history-field"><label for="historyFrom">From</label><input id="historyFrom" type="datetime-local"></div>
+                <div class="history-field"><label for="historyTo">To</label><input id="historyTo" type="datetime-local"></div>
+				<div class="history-field"><label for="historyLab"> Lab </label><select id="historyLab"><option value="">All Labs</option><option value="LAB2">LAB2</option><option value="LAB4">LAB4</option></select></div>
+                <div class="history-field"><label for="historyChannel">Channel</label><input id="historyChannel" type="text" placeholder="e.g. 42 or CH-42"></div>
+                <div class="history-field"><label for="historyIssue">Issue</label><select id="historyIssue"><option value="">All</option><option>CONGESTED</option><option>STALE_UPDATE</option><option>UNKNOWN_STATE</option><option>CHANNEL_MISSING</option><option>PAGE_DOWN</option></select></div>
+            </div><div class="history-search-actions"><button id="clearHistoryBtn" class="history-clear-btn" type="button">Clear</button><button id="searchHistoryBtn" class="history-search-btn" type="button">Search</button><button id="exportCsvBtn" class="history-export-btn history-export-csv" type="button">Export CSV</button><button id="exportPdfBtn" class="history-export-btn history-export-pdf" type="button">Export PDF</button></div><div id="historyError" class="history-error hidden"></div></div>
+            <div class="history-table-container"><table class="history-table"><thead><tr><th>Lab</th><th>Band</th><th>Channel</th><th>Issue</th><th>Severity</th><th>First Detected</th><th>Recovered</th><th>Duration</th><th>State</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+            <div class="history-pagination"><span id="historyRange" class="history-range">Showing 0 records</span><div class="history-page-controls"><button id="historyPreviousBtn" class="history-page-btn" type="button">Previous</button><span id="historyPageInfo">Page 0 of 0</span><button id="historyNextBtn" class="history-page-btn" type="button">Next</button></div></div>
+        </section>
+        <section id="historyInsightsView" class="history-view hidden">
+            <div class="history-insights-filter-panel"><div class="history-search-grid">
+                <div class="history-field"><label for="insightsFrom">From</label><input id="insightsFrom" type="datetime-local"></div><div class="history-field"><label for="insightsTo">To</label><input id="insightsTo" type="datetime-local"></div><div class="history-field"><label for="insightsLab">Lab</label><input id="insightsLab" type="text"></div><div class="history-field"><label for="insightsChannel">Channel</label><input id="insightsChannel" type="text"></div><div class="history-field"><label for="insightsIssue">Issue</label><select id="insightsIssue"><option value="">All</option><option>CONGESTED</option><option>STALE_UPDATE</option><option>UNKNOWN_STATE</option><option>CHANNEL_MISSING</option><option>PAGE_DOWN</option></select></div>
+            </div><div class="history-search-actions"><button id="clearInsightsBtn" class="history-clear-btn" type="button">Clear</button><button id="generateInsightsBtn" class="history-search-btn" type="button">Generate</button></div><div id="insightsError" class="history-error hidden"></div></div>
+            <div class="history-insights-content"><div class="insight-chart-card"><div class="insight-chart-header"><div><h3>Resolved Incident Distribution</h3><p id="insightsDescription">Distribution of all resolved historical incidents.</p></div><div class="insight-total-card"><span>Total Events</span><strong id="insightsTotal">0</strong></div></div><div class="insight-chart-body"><div class="donut-chart-wrap"><canvas id="historyIssueChart"></canvas><div class="donut-chart-center"><strong id="donutTotal">0</strong><span>Events</span></div></div><div id="historyChartLegend" class="insight-legend"></div></div></div></div>
+        </section>
+    </div>
+</div>
+<!-- ======================================================
+     SMART OPERATIONS BRIEF MODAL
+     ====================================================== -->
+<div
+    id="operationsBriefModal"
+    class="operations-brief-modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="operationsBriefModalTitle">
+    <!-- Backdrop -->
+    <div id="operationsBriefModalBackdrop" class="operations-brief-modal-backdrop"></div>
+    <!-- Modal -->
+    <div class="operations-brief-modal-dialog">
+        <!-- Header -->
+        <header class="operations-brief-modal-header">
+            <div class="operations-brief-modal-title">
+                <div class="operations-brief-modal-icon">✦</div>
+                <div>
+                    <div class="operations-brief-modal-heading-row">
+                        <h2 id="operationsBriefModalTitle">Smart Operations Brief</h2>
+                        <span class="operations-brief-modal-ai-badge">
+                            <span class="operations-brief-modal-ai-dot"></span>
+                            OFFLINE Sniffer • AI
+                        </span>
+                    </div>
+                    <p>AI-assisted interpretation of the current Sniffer Farm monitoring state.</p>
+                </div>
+            </div>
+            <button
+                id="closeOperationsBriefModalBtn"
+                class="operations-brief-modal-close"
+                type="button"
+                aria-label="Close Smart Operations Brief" >&times;
+            </button>
+        </header>
+        <!-- Generated time -->
+        <div class="operations-brief-modal-meta">
+            <span> Generated </span>
+            <strong id="modalBriefGeneratedTime"> -- </strong>
+        </div>
+        <!-- Body -->
+        <div class="operations-brief-modal-body">
+            <!-- KPI Summary -->
+            <div class="operations-brief-modal-summary">
+                <div class="operations-modal-summary-item">
+                    <span>Active Issues</span>
+                    <strong id="modalBriefActiveCount"> 0 </strong>
+                </div>
+                <div class="operations-modal-summary-item operations-modal-summary-critical">
+                    <span>Critical</span>
+                    <strong id="modalBriefCriticalCount"> 0 </strong>
+                </div>
+                <div class="operations-modal-summary-item operations-modal-summary-warning">
+                    <span>Warnings</span>
+                    <strong id="modalBriefWarningCount"> 0 </strong>
+                </div>
+                <div class="operations-modal-summary-item operations-modal-summary-lab">
+                    <span>Most Affected Lab</span>
+                    <strong id="modalBriefMostAffectedLab"> N/A </strong>
+                </div>
+                <div class="operations-modal-summary-item operations-modal-summary-duration">
+                    <span>Longest Active</span>
+                    <strong id="modalBriefLongestDuration"> N/A </strong>
+                </div>
+            </div>
+            <!-- AI Narrative -->
+            <div class="operations-brief-modal-grid">
+                <!-- Current Situation -->
+                <section class="operations-brief-modal-card">
+                    <div class="operations-modal-card-title">
+                        <span class="operations-modal-marker operations-modal-marker-blue"> </span>
+                        <h3>Current Situation</h3>
+                    </div>
+                    <p id="modalBriefCurrentSituation"></p>
+                </section>
+                <!-- Priority Observations -->
+                <section class="operations-brief-modal-card">
+                    <div class="operations-modal-card-title">
+                        <span class="operations-modal-marker operations-modal-marker-purple"> </span>
+                        <h3>Priority Observations</h3>
+                    </div>
+                    <ul id="modalBriefObservations" class="operations-modal-list"></ul>
+                </section>
+                <!-- Recommended Checks -->
+                <section class="operations-brief-modal-card">
+                    <div class="operations-modal-card-title">
+                        <span class="operations-modal-marker operations-modal-marker-green"> </span>
+                        <h3>Recommended Checks</h3>
+                    </div>
+                    <ol id="modalBriefRecommendations" class="operations-modal-list operations-modal-numbered"></ol>
+                </section>
+                <!-- Operational Focus -->
+                <section class="operations-brief-modal-card operations-brief-modal-focus-card">
+                    <div class="operations-modal-card-title">
+                        <span class="operations-modal-marker operations-modal-marker-amber"> </span>
+                        <h3>Operational Focus</h3>
+                    </div>
+                    <div id="modalBriefOperationalFocus" class="operations-modal-focus"></div>
+                </section>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer class="operations-brief-modal-footer">
+            <div class="operations-brief-modal-disclaimer">
+                <strong> AI-assisted • Read only </strong>
+                <span> Confirm operational findings against the source monitoring page. </span>
+            </div>
+            <div class="operations-brief-modal-actions">
+                <button id="modalCopyBriefBtn" class="operations-modal-secondary-btn" type="button">Copy Brief</button>
+                <button id="modalRegenerateBriefBtn" class="operations-modal-secondary-btn" type="button">
+                    Regenerate
+                </button>
+                <button id="modalCloseBriefBtn" class="operations-modal-primary-btn" type="button">Close</button>
+            </div>
+        </footer>
+    </div>
+</div>
+<script src="assets/js/chart.umd.min.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
